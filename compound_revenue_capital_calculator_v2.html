@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Compound Revenue & Capital Growth Calculator</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#172033;--muted:#68758b;--line:#e5eaf2;--blue:#315efb;--green:#0b9b72;--red:#d64b5c;--navy:#101827;--shadow:0 12px 35px rgba(24,42,76,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(120deg,#101827,#1e3154);color:#fff;padding:30px 20px 62px}
+.head{max-width:1180px;margin:auto}.eyebrow{font-size:12px;letter-spacing:1.7px;text-transform:uppercase;color:#a9bbdf;font-weight:700}
+h1{font-size:clamp(25px,4vw,36px);line-height:1.15;margin:8px 0}.subtitle{color:#c3cee0;margin:8px 0 0}
+main{max-width:1180px;margin:-38px auto 50px;padding:0 18px}
+.panel,.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.panel{padding:22px;margin-bottom:18px}.section-title{font-size:17px;font-weight:750;margin:0 0 16px}
+.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:0 0 7px}
+.input-wrap{display:flex;align-items:center;border:1px solid #dce3ee;border-radius:10px;background:#fff;overflow:hidden}
+.prefix{padding:0 0 0 12px;color:#68758b;font-weight:700}
+input{width:100%;min-width:0;border:0;outline:0;padding:12px 11px;font:inherit;color:var(--ink);background:transparent}
+.input-wrap:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px #315efb18}
+.hint{font-size:11px;color:#8a95a8;margin-top:5px}
+.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:19px}
+button{border:0;border-radius:10px;padding:11px 18px;font:700 13px inherit;cursor:pointer}
+.primary{background:var(--blue);color:white}.secondary{background:#edf1f8;color:#34415a}
+.toggle{display:flex;align-items:center;gap:8px;margin-left:auto;color:var(--muted);font-size:12px;font-weight:650}
+.toggle input{width:16px;height:16px;accent-color:var(--blue)}
+.note{background:#f5f8ff;border:1px solid #e2eaff;border-radius:10px;padding:11px 13px;color:#586780;font-size:12px;margin-top:16px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.stat{padding:17px 18px}.stat-label{font-size:11px;color:var(--muted);font-weight:750;text-transform:uppercase;letter-spacing:.65px}
+.stat-value{font-size:clamp(18px,2.5vw,25px);font-weight:800;letter-spacing:-.7px;margin-top:7px;overflow-wrap:anywhere}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:4px}.green{color:var(--green)}.red{color:var(--red)}
+.split{height:7px;background:#edf0f5;border-radius:99px;overflow:hidden;margin-top:12px;display:flex}.active-bar{background:var(--blue);height:100%}.reserve-bar{background:#15b88b;height:100%}
+.table-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.table-head .section-title{margin:0}.table-meta{color:var(--muted);font-size:12px}
+.table-scroll{overflow:auto;max-height:540px;border:1px solid var(--line);border-radius:11px}
+table{width:100%;border-collapse:separate;border-spacing:0;min-width:850px;font-size:13px}
+th{position:sticky;top:0;background:#f7f9fc;color:#5c6880;text-align:right;font-size:11px;text-transform:uppercase;letter-spacing:.45px;padding:13px 14px;white-space:nowrap;z-index:1}
+td{padding:12px 14px;border-top:1px solid #edf0f5;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:center}tbody tr:hover{background:#f8faff}
+.empty{text-align:center!important;color:var(--muted);padding:35px!important}
+.footer{color:#8792a5;text-align:center;font-size:11px;margin-top:18px}
+@media(max-width:850px){.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){header{padding:25px 17px 58px}main{padding:0 12px}.panel{padding:16px}.form-grid{grid-template-columns:1fr}.stats{gap:9px}.stat{padding:13px}.stat-value{font-size:19px}.toggle{margin-left:0;width:100%}.actions button{flex:1}}
+
+.iteration-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.mini-stat{background:#f7f9fd;border:1px solid var(--line);border-radius:12px;padding:13px}
+.mini-label{font-size:10px;color:var(--muted);font-weight:750;text-transform:uppercase;letter-spacing:.5px}
+.mini-value{font-size:19px;font-weight:800;margin-top:5px;overflow-wrap:anywhere}
+.progress-track{height:10px;background:#e9edf4;border-radius:99px;overflow:hidden;margin:10px 0 5px}
+.progress-fill{height:100%;width:0;background:var(--green);border-radius:99px;transition:width .2s}
+.iteration-controls{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+.iteration-controls .field{min-width:190px;flex:1}
+.iteration-controls select,.day-input{width:100%;border:1px solid #dce3ee;border-radius:9px;padding:10px;background:#fff;color:var(--ink);font:inherit}
+.daily-table{width:100%;min-width:540px;border-collapse:collapse;font-size:13px}
+.daily-table th,.daily-table td{text-align:left;padding:10px 12px;border-bottom:1px solid #edf0f5}
+.daily-table th{position:static}
+.daily-table td:last-child,.daily-table th:last-child{text-align:right}
+.day-input{text-align:right;max-width:190px;padding:8px}
+.tracker-note{font-size:12px;color:var(--muted);margin-top:10px}
+@media(max-width:850px){.iteration-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.iteration-grid{gap:8px}.mini-stat{padding:10px}.mini-value{font-size:16px}}
+
+</style>
+</head>
+<body>
+<header><div class="head"><div class="eyebrow">Capital planning tool</div><h1>Compound Revenue & Capital Growth</h1><p class="subtitle">Model compounding, recurring cash flows and a capped active balance with a separate reserve.</p></div></header>
+<main>
+<section class="panel">
+<h2 class="section-title">Calculator inputs</h2>
+<div class="form-grid">
+ <div class="field"><label for="start">Starting Amount (₹)</label><div class="input-wrap"><span class="prefix">₹</span><input id="start" type="number" min="0" step="any" value="100000" inputmode="decimal"></div><div class="hint">Initial active capital</div></div>
+ <div class="field"><label for="rate">Growth Rate per Period (%)</label><div class="input-wrap"><input id="rate" type="number" step="any" value="5" inputmode="decimal"><span class="prefix" style="padding:0 12px 0 0">%</span></div><div class="hint">Can be negative for a loss period</div></div>
+ <div class="field"><label for="periods">Number of Periods</label><div class="input-wrap"><input id="periods" type="number" min="0" max="10000" step="1" value="12" inputmode="numeric"></div><div class="hint">Cycles, months, or other intervals</div></div>
+ <div class="field"><label for="flow">Periodic Addition / Withdrawal (₹)</label><div class="input-wrap"><span class="prefix">₹</span><input id="flow" type="number" step="any" value="0" inputmode="decimal"></div><div class="hint">Positive = add funds · Negative = withdraw funds</div></div>
+ <div class="field"><label for="cap">Maximum Active Capital Cap (₹)</label><div class="input-wrap"><span class="prefix">₹</span><input id="cap" type="number" min="0" step="any" placeholder="Leave blank for no cap" inputmode="decimal"></div><div class="hint">Optional. Excess active balance moves to reserve.</div></div>
+</div>
+<div class="actions"><button class="primary" id="calculate">Calculate growth</button><button class="secondary" id="reset">Reset defaults</button><label class="toggle"><input type="checkbox" id="international"> International grouping (Millions / Billions)</label></div>
+<div class="note"><strong>Calculation order:</strong> Each period earns profit/loss on the starting active balance, then the periodic cash flow is applied. Any amount above the cap is transferred to the reserve. The reserve does not earn returns. Withdrawals are limited to available active capital.</div>
+</section>
+<section class="stats" aria-live="polite">
+ <div class="stat"><div class="stat-label">Total cumulative wealth</div><div class="stat-value" id="wealth">₹0</div><div class="stat-sub">Active capital + reserve</div></div>
+ <div class="stat"><div class="stat-label">Total net profit</div><div class="stat-value" id="net">₹0</div><div class="stat-sub">Wealth less net external cash invested</div></div>
+ <div class="stat"><div class="stat-label">Active capital</div><div class="stat-value" id="active">₹0</div><div class="stat-sub" id="activeSub">Available compounding balance</div></div>
+ <div class="stat"><div class="stat-label">Withdrawn / reserve pool</div><div class="stat-value" id="reserve">₹0</div><div class="stat-sub">Excess transferred out of active capital</div><div class="split"><div class="active-bar" id="activeBar"></div><div class="reserve-bar" id="reserveBar"></div></div></div>
+</section>
+<section class="panel">
+<div class="table-head"><h2 class="section-title">Period-by-period breakdown</h2><span class="table-meta" id="rowCount">0 periods</span></div>
+<div class="table-scroll"><table><thead><tr><th>Period #</th><th>Starting Balance</th><th>Period Profit</th><th>Periodic Cash Flow</th><th>Ending Active Capital</th><th>Cumulative Withdrawn Reserve</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="empty">Enter your assumptions and calculate to view the breakdown.</td></tr></tbody></table></div>
+</section>
+
+<section class="panel" id="tracker">
+ <div class="table-head"><h2 class="section-title">20-day iteration progress tracker</h2><span class="table-meta">Each calculator period = 1 iteration = 20 days</span></div>
+ <div class="iteration-controls">
+  <div class="field"><label for="iterationSelect">Select iteration</label><select id="iterationSelect" class="day-input"></select></div>
+  <div class="field"><label>Daily profit target is calculated as</label><div class="note" style="margin:0">Iteration's projected profit ÷ 20 days</div></div>
+ </div>
+ <div class="iteration-grid" aria-live="polite">
+  <div class="mini-stat"><div class="mini-label">Iteration starting capital</div><div class="mini-value" id="itStart">₹0</div></div>
+  <div class="mini-stat"><div class="mini-label">20-day profit target</div><div class="mini-value" id="itTarget">₹0</div></div>
+  <div class="mini-stat"><div class="mini-label">Daily profit target</div><div class="mini-value" id="dayTarget">₹0</div></div>
+  <div class="mini-stat"><div class="mini-label">Actual profit logged</div><div class="mini-value" id="actualTotal">₹0</div></div>
+ </div>
+ <div class="mini-label">Progress against iteration target</div>
+ <div class="progress-track"><div class="progress-fill" id="iterationProgress"></div></div>
+ <div class="table-meta" id="progressText">0% completed</div>
+ <div class="table-head" style="margin-top:20px"><h3 class="section-title" style="font-size:15px">Daily profit log</h3><button class="secondary" id="clearIteration" type="button">Clear this iteration</button></div>
+ <div class="table-scroll" style="max-height:420px"><table class="daily-table"><thead><tr><th>Day</th><th>Target profit</th><th>Actual profit (₹)</th><th>Difference</th></tr></thead><tbody id="dailyRows"></tbody></table></div>
+ <p class="tracker-note">Enter each day's realised profit or loss (use a negative number for a loss). Entries save automatically in this browser, including after you close and reopen the file. Changing calculator assumptions recalculates targets; recorded actual results are retained. This tracker does not change the compound projection above.</p>
+</section>
+
+<div class="footer">Illustrative calculator only · Results depend on the assumptions entered and are not a guarantee of future returns.</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const defaults = {start:100000,rate:5,periods:12,flow:0,cap:''};
+let result = null;
+function fmt(value, decimals=2){
+ const n = Number.isFinite(value) ? value : 0;
+ const intl = $('international').checked;
+ return '₹' + new Intl.NumberFormat('en-IN',{minimumFractionDigits:decimals,maximumFractionDigits:decimals,...(intl?{notation:'standard'}:{})}).format(n);
+}
+function grouped(value){
+ const n=Math.abs(value), intl=$('international').checked;
+ if(intl){
+  if(n>=1e9)return (value/1e9).toFixed(2)+'B';
+  if(n>=1e6)return (value/1e6).toFixed(2)+'M';
+ }else{
+  if(n>=1e7)return (value/1e7).toFixed(2)+' Cr';
+  if(n>=1e5)return (value/1e5).toFixed(2)+' L';
+ }
+ return fmt(value,2);
+}
+let iterationData = [];
+const LOG_KEY = 'compoundCapital20DayLogs_v1';
+let dailyLogs = {};
+try { dailyLogs = JSON.parse(localStorage.getItem(LOG_KEY) || '{}') || {}; } catch(e) { dailyLogs = {}; }
+function saveLogs(){ try { localStorage.setItem(LOG_KEY, JSON.stringify(dailyLogs)); } catch(e) {} }
+function calculate(){
+ const start=Number($('start').value), rate=Number($('rate').value), periods=Number($('periods').value), flow=Number($('flow').value), capRaw=$('cap').value.trim();
+ const cap=capRaw===''?Infinity:Number(capRaw);
+ if(![start,rate,periods,flow].every(Number.isFinite)||start<0||!Number.isInteger(periods)||periods<0||periods>10000|| (capRaw!==''&&(!Number.isFinite(cap)||cap<0))){alert('Please enter valid values. Starting amount and cap must be non-negative; periods must be a whole number from 0 to 10,000.');return;}
+ let active=start,reserve=0,netExternal=0,html='';
+ if(active>cap){reserve+=active-cap;active=cap;}
+ iterationData=[];
+ for(let i=1;i<=periods;i++){
+  const beginning=active;
+  const profit=beginning*rate/100;
+  let afterReturn=Math.max(0,beginning+profit);
+  const actualFlow=flow<0?-Math.min(Math.abs(flow),afterReturn):flow;
+  afterReturn+=actualFlow;
+  netExternal+=actualFlow;
+  if(afterReturn>cap){reserve+=afterReturn-cap;afterReturn=cap;}
+  active=afterReturn;
+  iterationData.push({number:i,starting:beginning,profit,flow:actualFlow,ending:active,reserve});
+  html+=`<tr><td>${i}</td><td>${fmt(beginning)}</td><td class="${profit>=0?'green':'red'}">${fmt(profit)}</td><td class="${actualFlow>=0?'green':'red'}">${fmt(actualFlow)}</td><td><strong>${fmt(active)}</strong></td><td>${fmt(reserve)}</td></tr>`;
+ }
+ const wealth=active+reserve, net=wealth-start-netExternal;
+ $('wealth').textContent=fmt(wealth);$('net').textContent=fmt(net);$('net').className='stat-value '+(net>=0?'green':'red');
+ $('active').textContent=fmt(active);$('reserve').textContent=fmt(reserve);
+ $('activeSub').textContent=Number.isFinite(cap)?'Cap: '+fmt(cap):'No active capital cap';
+ const total=wealth>0?wealth:1;$('activeBar').style.width=(active/total*100)+'%';$('reserveBar').style.width=(reserve/total*100)+'%';
+ $('rows').innerHTML=html||'<tr><td colspan="6" class="empty">No periods selected. Your starting capital is shown in the summary.</td></tr>';
+ $('rowCount').textContent=periods+' period'+(periods===1?'':'s');
+ result={active,reserve,wealth,net};
+ renderIterationOptions();
+}
+function renderIterationOptions(){
+ const sel=$('iterationSelect'), previous=Number(sel.value)||1;
+ sel.innerHTML='';
+ if(!iterationData.length){sel.innerHTML='<option value="">No iterations available</option>';renderDailyTracker();return;}
+ iterationData.forEach(it=>{const op=document.createElement('option');op.value=it.number;op.textContent='Iteration '+it.number+' · Days '+((it.number-1)*20+1)+'–'+(it.number*20);sel.appendChild(op);});
+ sel.value=String(Math.min(previous,iterationData.length));
+ renderDailyTracker();
+}
+function renderDailyTracker(){
+ const index=Number($('iterationSelect').value), it=iterationData[index-1];
+ const body=$('dailyRows');
+ if(!it){['itStart','itTarget','dayTarget','actualTotal'].forEach(id=>$(id).textContent='—');$('iterationProgress').style.width='0%';$('progressText').textContent='Calculate at least one period to activate the tracker.';body.innerHTML='<tr><td colspan="4" class="empty">No iterations to track.</td></tr>';return;}
+ const target=it.profit, daily=target/20, logs=dailyLogs[index]||{};
+ let actual=0, entered=0, rows='';
+ for(let d=1;d<=20;d++){
+  const value=logs[d]===undefined?'':logs[d];
+  if(value!==''){actual+=Number(value)||0;entered++;}
+  const diff=value===''?null:Number(value)-daily;
+  rows+=`<tr><td>Day ${d}</td><td>${fmt(daily)}</td><td><input class="day-input actual-day" type="number" step="any" inputmode="decimal" data-day="${d}" value="${value}" placeholder="Enter actual ₹" aria-label="Actual profit for day ${d}"></td><td class="${diff===null?'':diff>=0?'green':'red'}">${diff===null?'—':fmt(diff)}</td></tr>`;
+ }
+ $('itStart').textContent=fmt(it.starting);$('itTarget').textContent=fmt(target);$('dayTarget').textContent=fmt(daily);$('actualTotal').textContent=fmt(actual);
+ const pct=target>0?actual/target*100:(target<0?actual/target*100:0);
+ $('iterationProgress').style.width=Math.max(0,Math.min(100,pct))+'%';
+ $('progressText').textContent=`${pct.toFixed(1)}% of target · ${entered}/20 days recorded · Remaining: ${fmt(target-actual)}`;
+ body.innerHTML=rows;
+ body.querySelectorAll('.actual-day').forEach(input=>input.addEventListener('change',()=>{
+  const day=input.dataset.day;dailyLogs[index]=dailyLogs[index]||{};
+  if(input.value.trim()==='')delete dailyLogs[index][day];else dailyLogs[index][day]=Number(input.value);
+  saveLogs();renderDailyTracker();
+ }));
+}
+$('calculate').addEventListener('click',calculate);
+$('iterationSelect').addEventListener('change',renderDailyTracker);
+$('clearIteration').addEventListener('click',()=>{const n=Number($('iterationSelect').value);if(!n)return;if(confirm('Clear all 20 daily entries for this iteration?')){delete dailyLogs[n];saveLogs();renderDailyTracker();}});
+$('international').addEventListener('change',()=>{if(result)calculate();});
+$('reset').addEventListener('click',()=>{Object.entries(defaults).forEach(([k,v])=>$(k).value=v);$('international').checked=false;calculate();});
+['start','rate','periods','flow','cap'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')calculate();}));
+calculate();
+</script>
+</body>
+</html>
